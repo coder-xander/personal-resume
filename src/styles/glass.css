@@ -1,0 +1,262 @@
+/* ==========================================================================
+   LIQUID GLASS — the material layer, applied over shell + page surfaces.
+   Backdrop field → panels → controls → fallbacks. Values live in tokens.css.
+   `--glass-lens` is an SVG refraction filter set per element by
+   lib/liquid-glass.ts; when absent the material is plain frosted glass.
+   ========================================================================== */
+
+/* ---- backdrop field: the light that glass bends --------------------------
+   Static on purpose. Animating it would re-run every backdrop filter on
+   every frame; scrolling content already keeps the glass alive. */
+
+.liquid-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(46vw 40vw at 92% 6%, var(--field-lime), transparent 70%),
+    radial-gradient(40vw 38vw at 4% 58%, var(--field-teal), transparent 70%),
+    radial-gradient(44vw 34vw at 74% 104%, var(--field-moss), transparent 70%);
+}
+
+/* thin enough to see the liquid bend at the rim, frosted enough to read on */
+.home-main .atlas-panel[style*="--glass-lens"] {
+  --glass-blur: 5px;
+}
+
+/* the liquid overhangs the container; never let them widen the page */
+.home-main .hero {
+  overflow-x: clip;
+}
+
+.atlas-stage {
+  position: relative;
+  min-width: 0;
+}
+
+/* ---- panels -------------------------------------------------------------- */
+
+.panel,
+.card,
+.search-form,
+.search-results,
+.home-main .project-filter {
+  border-color: var(--glass-edge);
+  background: var(--glass-tint);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(var(--glass-dim));
+  backdrop-filter: blur(16px) saturate(170%) brightness(var(--glass-dim));
+}
+
+.home-main .atlas-panel,
+.project-page .panel,
+.search-form {
+  -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(var(--glass-dim));
+  backdrop-filter: var(--glass-lens,) blur(var(--glass-blur, 16px)) saturate(170%) brightness(var(--glass-dim));
+}
+
+/* A real lens needs far less frosting to stay legible at its flat centre. */
+[style*="--glass-lens"] {
+  --glass-blur: 7px;
+}
+
+.panel,
+.card {
+  border-radius: 24px;
+}
+
+.home-main .atlas-panel {
+  border-radius: var(--radius-xl);
+}
+
+.card:hover {
+  border-color: var(--glass-edge-strong);
+  background: var(--glass-tint-hover);
+  box-shadow: var(--glass-rim), var(--shadow-lift);
+}
+
+.search-form:hover,
+.home-main .project-filter:hover {
+  border-color: var(--glass-edge-strong);
+}
+
+.search-form:focus-within,
+.home-main .project-filter:focus-within {
+  border-color: var(--accent);
+  background: var(--glass-tint-hover);
+  box-shadow: var(--glass-rim), 0 0 0 4px var(--accent-glow);
+}
+
+/* ---- pointer sheen ------------------------------------------------------- */
+
+.header-inner::after,
+.panel::after,
+.card::after,
+.search-form::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--sheen-x, 50%) var(--sheen-y, 0%),
+    var(--glass-sheen),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+.search-form {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-inner:hover::after,
+  .panel:hover::after,
+  .card:hover::after,
+  .search-form:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---- surfaces inside or beneath glass ------------------------------------ */
+
+.home-main .atlas-head,
+.home-main .atlas-item,
+.home-main .atlas-item + .atlas-item,
+.home-main .atlas-item:nth-child(2n),
+.search-result {
+  border-color: var(--glass-line);
+}
+
+.home-main .atlas-layer:not(:hover) :is(.atlas-index, .atlas-arrow) {
+  color: var(--muted);
+}
+
+.home-main .atlas-layer:hover,
+.search-result:hover {
+  background: var(--glass-fill);
+}
+
+.site-footer {
+  background: var(--glass-well);
+}
+
+.home-main .project-row-link {
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.home-main .project-row:hover,
+.home-main .project-row:focus-within {
+  background: none;
+}
+
+.home-main .project-row:hover .project-row-link,
+.home-main .project-row:focus-within .project-row-link {
+  background: var(--glass-fill);
+  box-shadow: var(--glass-rim);
+}
+
+/* ---- controls ------------------------------------------------------------
+   Small pieces use tint and rim light only: dozens of live backdrop filters
+   would cost more than they show at this size. */
+
+.btn,
+.icon-button,
+.header-github,
+.arrow-tile,
+.chip,
+.tag-list > span,
+.search-hints button,
+.home-main .category-filters button {
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-rim-sm);
+}
+
+.btn,
+.icon-button,
+.header-github,
+.search-submit,
+.search-hints button,
+.home-main .category-filters button {
+  transition:
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform 420ms var(--ease-spring);
+}
+
+.btn:hover,
+.icon-button:hover,
+.search-hints button:hover,
+.home-main .category-filters button:hover {
+  border-color: var(--glass-edge-strong);
+  background: var(--glass-fill-hover);
+}
+
+.btn:active,
+.icon-button:active,
+.header-github:active,
+.search-submit:active,
+.search-hints button:active,
+.home-main .category-filters button:active {
+  transform: scale(0.955);
+}
+
+.home-main .category-filters button.active {
+  border-color: var(--accent-deep);
+  background: var(--accent-soft);
+}
+
+.btn-primary,
+.btn-primary:hover,
+.search-submit {
+  border-color: transparent;
+  background: var(--accent);
+  box-shadow: var(--glass-rim-accent);
+}
+
+.btn-primary:hover,
+.search-submit:hover {
+  background: var(--accent-bright);
+}
+
+.header-github:hover,
+.card:hover .arrow-tile {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* ---- fallbacks ----------------------------------------------------------- */
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root {
+    --glass-tint: var(--surface);
+    --glass-tint-hover: var(--surface-2);
+    --glass-bar: var(--surface);
+    --glass-sheet: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="light"] {
+    --glass-tint: var(--surface);
+    --glass-tint-hover: var(--surface-2);
+    --glass-bar: var(--surface);
+    --glass-sheet: var(--surface);
+    --glass-well: var(--bg-deep);
+  }
+
+  .liquid-field {
+    display: none;
+  }
+}

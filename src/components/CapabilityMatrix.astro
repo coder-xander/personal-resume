@@ -1,0 +1,130 @@
+---
+/**
+ * CapabilityMatrix — 工程范围
+ *
+ * 数据：src/data/site.ts 的 categories 与 projects 内容集合。
+ * 每个方向最多列 3 个代表项目，精选优先，其余按 order 升序。
+ */
+import { getCollection } from 'astro:content';
+import { categories, projectUrl } from '../data/site';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order,
+);
+
+const groups = categories.map((category) => ({
+  category,
+  representatives: projects.filter((project) => project.data.category === category.id).slice(0, 3),
+}));
+---
+
+<section class="capability" aria-labelledby="capability-heading">
+  <div class="section-heading" data-reveal>
+    <h2 id="capability-heading">八个方向，构成完整系统</h2>
+    <p class="section-note">从启动与驱动，到云端、客户端和产线，每一层都有对应的项目。</p>
+  </div>
+
+  <div class="capability-slab panel">
+    <ul class="capability-grid" role="list">
+      {groups.map(({ category, representatives }) => (
+        <li class="capability-cell">
+          <h3>{category.title}</h3>
+          <p>{category.note}</p>
+          <div class="capability-links">
+            {representatives.map((project) => (
+              <a href={projectUrl(project.id)}>{project.data.title}</a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .capability {
+    padding-block: var(--section-y);
+  }
+
+  .capability-slab {
+    overflow: hidden;
+    margin-top: clamp(28px, 3vw, 44px);
+    border-radius: var(--radius-xl);
+  }
+
+  /* -1px hides the outer rules, so dividers stay right at any column count */
+  .capability-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: -1px 0 0 -1px;
+    list-style: none;
+  }
+
+  .capability-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 212px;
+    padding: clamp(18px, 1.8vw, 26px);
+    border-top: 1px solid var(--glass-line);
+    border-left: 1px solid var(--glass-line);
+  }
+
+  .capability-cell h3 {
+    color: var(--ink-strong);
+    font-size: 1.125rem;
+  }
+
+  .capability-cell p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+    line-height: 1.7;
+  }
+
+  .capability-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: auto;
+    padding-top: var(--sp-5);
+  }
+
+  .capability-links a {
+    padding-block: 4px;
+    color: var(--ink);
+    font-size: var(--fs-meta);
+    line-height: 1.55;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .capability-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 1024px) {
+    .capability-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .capability-cell {
+      min-height: 180px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .capability-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .capability-cell {
+      min-height: 0;
+    }
+
+    .capability-links a {
+      padding-block: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,249 @@
+---
+import '@fontsource-variable/inter-tight';
+import '@fontsource/jetbrains-mono/400.css';
+import '../styles/global.css';
+import { base, site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = 'Xander · 从系统到产品', description = site.intro } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#08090a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        const theme = localStorage.getItem('xander-theme');
+        if (theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body data-base={base}>
+    <div class="liquid-field" aria-hidden="true"></div>
+    <svg class="goo-defs" aria-hidden="true" focusable="false">
+      <filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" /></filter>
+      <filter id="goo-wide" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="16" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" /></filter>
+      <filter id="goo-fine" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" /></filter>
+    </svg>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header" data-pagefind-ignore>
+      <div class="header-inner">
+        <a class="wordmark" href={base} aria-label="Xander 个人主页">
+          <span class="wordmark-mark">XANDER</span>
+          <span class="wordmark-spark" aria-hidden="true">✳</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="主导航">
+          <a class="nav-link" href={`${base}#featured`}>精选项目</a>
+          <a class="nav-link" href={`${base}#projects`}>项目索引</a>
+          <a class="nav-link" href={`${base}#scope`}>工程范围</a>
+          <a class="nav-link" href={`${base}#contact`}>联系</a>
+          <a class="nav-link nav-search" href={`${base}search/`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+            <span>搜索</span>
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            id="nav-toggle"
+            class="icon-button nav-toggle"
+            type="button"
+            aria-label="打开导航"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <button
+            id="theme-toggle"
+            class="icon-button"
+            type="button"
+            aria-label="切换到浅色模式"
+            aria-pressed="false"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" />
+            </svg>
+          </button>
+          <a class="header-github" href={site.github} target="_blank" rel="noopener noreferrer">
+            GITHUB <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="footer-inner">
+        <div class="footer-brand-col">
+          <a class="footer-brand" href={base}>XANDER<span aria-hidden="true">✳</span></a>
+          <p class="footer-tagline">{site.role} · {site.location}</p>
+          <p class="footer-copy mono">© {year} Xander · 独立架构设计与实现</p>
+        </div>
+        <div class="footer-meta">
+          <a class="footer-github" href={site.github} target="_blank" rel="noopener noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
+          <a href="#main" class="back-top">回到顶部 <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import { setupLiquid } from '../lib/liquid';
+      import { setupLiquidGlass } from '../lib/liquid-glass';
+
+      setupLiquidGlass();
+      setupLiquid();
+
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
+      const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+      const applyTheme = (theme: string) => {
+        root.dataset.theme = theme;
+        button?.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+        button?.setAttribute('aria-pressed', String(theme === 'light'));
+        if (metaTheme) metaTheme.content = theme === 'dark' ? '#08090a' : '#f3f4ee';
+      };
+
+      applyTheme(root.dataset.theme || 'dark');
+
+      button?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          localStorage.setItem('xander-theme', next);
+        } catch {}
+      });
+
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const syncHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 6);
+      syncHeader();
+      window.addEventListener('scroll', syncHeader, { passive: true });
+
+      // Mobile navigation sheet.
+      const nav = document.querySelector<HTMLElement>('#site-nav');
+      const navToggle = document.querySelector<HTMLButtonElement>('#nav-toggle');
+      if (nav && navToggle) {
+        const setOpen = (open: boolean, restoreFocus = false) => {
+          nav.classList.toggle('is-open', open);
+          navToggle.setAttribute('aria-expanded', String(open));
+          navToggle.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
+          if (open) nav.querySelector<HTMLAnchorElement>('a')?.focus();
+          else if (restoreFocus) navToggle.focus();
+        };
+        navToggle.addEventListener('click', () => setOpen(navToggle.getAttribute('aria-expanded') !== 'true'));
+        nav.addEventListener('click', (event) => {
+          if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false, true);
+        });
+        document.addEventListener('click', (event) => {
+          if (!(event.target instanceof Element)) return;
+          if (!event.target.closest('#site-nav') && !event.target.closest('#nav-toggle')) setOpen(false);
+        });
+      }
+
+      // Scroll reveal — content stays visible if the observer is unavailable.
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+      if (!reduced && 'IntersectionObserver' in window && targets.length) {
+        root.dataset.revealMode = 'on';
+        let fired = false;
+        const observer = new IntersectionObserver(
+          (entries) => {
+            fired = true;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+        );
+        targets.forEach((target) => observer.observe(target));
+        window.setTimeout(() => {
+          if (!fired) {
+            root.dataset.revealMode = 'off';
+            targets.forEach((target) => target.classList.add('is-visible'));
+          }
+        }, 2400);
+      }
+
+      // Section awareness — highlight the nav anchor matching the section in view.
+      const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav .nav-link[href*="#"]')]
+        .flatMap((link) => {
+          const hash = new URL(link.href).hash;
+          const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+          return target ? [{ link, target }] : [];
+        });
+
+      if (sectionLinks.length) {
+        let current: HTMLAnchorElement | null = null;
+        const syncNav = () => {
+          const offset = (header?.getBoundingClientRect().height ?? 72) + 48;
+          let active: HTMLAnchorElement | null = null;
+          for (const item of sectionLinks) {
+            if (item.target.getBoundingClientRect().top - offset <= 0) active = item.link;
+          }
+          if (active === current) return;
+          current = active;
+          for (const item of sectionLinks) {
+            if (item.link === active) item.link.setAttribute('aria-current', 'location');
+            else item.link.removeAttribute('aria-current');
+          }
+        };
+        let navQueued = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (navQueued) return;
+            navQueued = true;
+            window.requestAnimationFrame(() => {
+              navQueued = false;
+              syncNav();
+            });
+          },
+          { passive: true },
+        );
+        syncNav();
+      }
+
+      // Global search shortcut — pages without an inline search field jump to /search/.
+      document.addEventListener('keydown', (event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+        if (document.getElementById('project-search')) return;
+        event.preventDefault();
+        window.location.assign((document.body.dataset.base || '/') + 'search/');
+      });
+    </script>
+  </body>
+</html>

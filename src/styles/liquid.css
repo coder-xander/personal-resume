@@ -1,0 +1,278 @@
+/* ==========================================================================
+   LIQUID — viscous drops that stretch, stick and merge (see lib/liquid.ts).
+   Drops are plain shapes; the #goo filter in Layout.astro fuses them.
+   ========================================================================== */
+
+.goo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- WebGL pools --------------------------------------------------------- */
+
+.liquid-canvas {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.atlas-stage .liquid-canvas {
+  top: -92px;
+  left: -96px;
+  width: calc(100% + 188px);
+  height: calc(100% + 184px);
+}
+
+.home-main .contact-slab {
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: calc(clamp(28px, 4.6vw, 68px) + 132px);
+}
+
+.contact-slab .liquid-canvas {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 210px;
+}
+
+/* ---- selected pill ------------------------------------------------------- */
+
+.goo-track {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: url(#goo);
+  pointer-events: none;
+}
+
+.goo-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.site-nav.has-goo,
+.home-main .category-filters.has-goo {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-main .category-filters.has-goo button {
+  position: relative;
+  background: transparent;
+}
+
+.home-main .category-filters.has-goo button.is-wet,
+.home-main .category-filters.has-goo button.is-wet span {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent-ink);
+}
+
+/* quick, so the label keeps up with the liquid passing behind it */
+.site-nav.has-goo .nav-link,
+.home-main .category-filters.has-goo button {
+  transition-duration: 90ms;
+}
+
+@media (min-width: 881px) {
+  .site-nav.has-goo {
+    gap: 2px;
+  }
+
+  .site-nav.has-goo .nav-link {
+    padding-inline: 14px;
+    border-radius: 999px;
+  }
+
+  .site-nav.has-goo .nav-link::after {
+    content: none;
+  }
+
+  .site-nav.has-goo .nav-link.is-wet {
+    color: var(--accent-ink);
+  }
+}
+
+@media (max-width: 880px) {
+  html.js .site-nav.has-goo {
+    position: absolute;
+  }
+
+  .site-nav .goo-track {
+    display: none;
+  }
+}
+
+/* ---- button lobe --------------------------------------------------------- */
+
+.btn-primary.has-goo,
+.search-submit.has-goo {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.goo-button {
+  position: absolute;
+  inset: -30px;
+  z-index: -1;
+  filter: url(#goo) drop-shadow(0 10px 16px var(--accent-glow));
+  pointer-events: none;
+}
+
+.goo-body {
+  position: absolute;
+  inset: 30px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.goo-lobe {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+}
+
+.has-goo:hover > .goo-button > i {
+  background: var(--accent-bright);
+}
+
+/* wet highlight along the top of the pill */
+.btn-primary.has-goo::after,
+.search-submit.has-goo::after {
+  content: "";
+  position: absolute;
+  inset: 3px 12px auto;
+  height: 38%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.62), transparent);
+  pointer-events: none;
+}
+
+[data-theme="light"] .btn-primary.has-goo::after,
+[data-theme="light"] .search-submit.has-goo::after {
+  opacity: 0.32;
+}
+
+/* pressing squashes like a drop instead of shrinking evenly */
+.btn:active,
+.home-main .category-filters button:active {
+  transform: scale(1.05, 0.88);
+}
+
+/* ---- liquid rising inside cards ------------------------------------------ */
+
+.work-card,
+.project-page .project-nav-card {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.goo-rise {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  filter: url(#goo-wide);
+  opacity: var(--liquid-wash);
+  pointer-events: none;
+}
+
+.goo-rise > i {
+  position: absolute;
+  bottom: -190px;
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--liquid-base);
+  transition: transform 1500ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.goo-rise > i:nth-child(1) { left: -5%; --rise: -165px; transition-delay: 60ms; }
+.goo-rise > i:nth-child(2) { left: 14%; --rise: -215px; transition-duration: 1900ms; }
+.goo-rise > i:nth-child(3) { left: 33%; --rise: -140px; transition-delay: 140ms; }
+.goo-rise > i:nth-child(4) { left: 50%; --rise: -190px; transition-duration: 1700ms; }
+.goo-rise > i:nth-child(5) { left: 66%; --rise: -150px; transition-delay: 100ms; }
+.goo-rise > i:nth-child(6) { left: 82%; --rise: -225px; transition-duration: 2100ms; }
+
+.card:hover > .goo-rise > i,
+.card:focus-visible > .goo-rise > i {
+  transform: translateY(var(--rise));
+}
+
+/* ---- bead running along the process line --------------------------------- */
+
+.project-page .pipeline-steps {
+  position: relative;
+}
+
+.goo-flow {
+  display: none;
+}
+
+@media (min-width: 821px) {
+  .goo-flow {
+    position: absolute;
+    top: -16px;
+    right: 0;
+    left: -14px;
+    z-index: 1;
+    display: block;
+    height: 32px;
+    filter: url(#goo-fine);
+    pointer-events: none;
+  }
+
+  .goo-flow > i {
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 100%;
+    height: 14px;
+    animation: goo-flow 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .goo-flow > i::before {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .goo-flow > i:nth-child(2) { animation-delay: 40ms; }
+  .goo-flow > i:nth-child(2)::before { scale: 0.78; }
+  .goo-flow > i:nth-child(3) { animation-delay: 85ms; }
+  .goo-flow > i:nth-child(3)::before { scale: 0.58; }
+}
+
+@keyframes goo-flow {
+  0% { transform: translateX(0); opacity: 0; }
+  5% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(calc(100% - 14px)); opacity: 0; }
+}
+
+@media print {
+  .liquid-canvas,
+  .goo-track,
+  .goo-button,
+  .goo-rise,
+  .goo-flow {
+    display: none !important;
+  }
+}

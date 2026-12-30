@@ -1,0 +1,161 @@
+---
+/**
+ * ProjectFigure — 精选项目的原理小图
+ *
+ * 每张图画的是该项目真正在做的事，文字取自项目内容，不含虚构数据。
+ * 图形只用 .fig-* 类名着色，随明暗主题切换。
+ */
+interface Props {
+  id: string;
+  /** The lead card has room for a wide drawing. */
+  lead?: boolean;
+}
+
+const { id, lead = false } = Astro.props;
+
+const plates = ['系统镜像', '运行环境', '内核与驱动', '板级支持'].map((name, index) => ({
+  name,
+  y: 40 + index * 28,
+}));
+
+const wave = (y: number, amplitude: number, period: number, phase: number) =>
+  Array.from({ length: 53 }, (_, index) => {
+    const x = 292 + index * 3.5;
+    const value = y + amplitude * Math.sin(index / period + phase) * (0.55 + 0.45 * Math.sin(index / 9 + phase));
+    return `${index ? 'L' : 'M'}${x.toFixed(1)} ${value.toFixed(1)}`;
+  }).join('');
+---
+
+{id === 'device-core' && lead && (
+  <svg class="figure" viewBox="0 0 620 300" role="img" aria-label="示意图：按键、蓝牙、网络和云端汇入 Device Core，由它启停采集，数据再分发给录制、预览和其他应用">
+    {['按键', '蓝牙', '网络', '云端'].map((name, index) => {
+      const x = 128 + index * 76;
+      return (
+        <>
+          <text class="fig-text" x={x} y="22" text-anchor="middle">{name}</text>
+          <path class="fig-soft" d={`M${x} 32C${x} 62 242 48 242 82`} />
+        </>
+      );
+    })}
+    <rect class="fig-node" x="176" y="82" width="132" height="50" rx="15" />
+    <text class="fig-text is-strong" x="242" y="112" text-anchor="middle">Device Core</text>
+    <path class="fig-soft is-dash" d="M176 107H70Q56 107 56 121V196" />
+    <text class="fig-text" x="66" y="156">启停</text>
+    <path class="fig-soft is-dash" d="M308 107H532Q546 107 546 121V150" />
+    <text class="fig-text" x="426" y="98" text-anchor="middle">启停</text>
+    <path class="fig-hot" d="M112 218H190M294 218C400 218 400 171 490 171M294 218H490M294 218C400 218 400 265 490 265" />
+    <rect class="fig-pane" x="0" y="196" width="112" height="44" rx="14" />
+    <text class="fig-text is-strong" x="56" y="223" text-anchor="middle">采集</text>
+    <rect class="fig-pane" x="190" y="196" width="104" height="44" rx="14" />
+    <text class="fig-text is-strong" x="242" y="223" text-anchor="middle">数据分发</text>
+    {['录制', '预览', '其他应用'].map((name, index) => (
+      <>
+        <rect class="fig-pane" x="490" y={152 + index * 47} width="112" height="38" rx="13" />
+        <text class="fig-text is-strong" x="546" y={176 + index * 47} text-anchor="middle">{name}</text>
+      </>
+    ))}
+  </svg>
+)}
+
+{id === 'multimodal-capture' && (
+  <svg class="figure" viewBox="0 0 320 170" role="img" aria-label="示意图：相机、麦克风和姿态传感器的数据进入同一次录制">
+    <text class="fig-text" x="0" y="34">相机</text>
+    <text class="fig-text" x="0" y="89">麦克风</text>
+    <text class="fig-text" x="0" y="144">姿态</text>
+    <path class="fig-soft" d="M52 18h22v22h-22zM82 18h22v22h-22zM112 18h22v22h-22zM142 18h22v22h-22z" />
+    <path class="fig-soft" d={Array.from({ length: 19 }, (_, i) => { const h = 4 + 11 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)); return `M${54 + i * 6} ${(84 - h).toFixed(1)}V${(84 + h).toFixed(1)}`; }).join('')} />
+    <path class="fig-soft" d={Array.from({ length: 38 }, (_, i) => `${i ? 'L' : 'M'}${52 + i * 3} ${(139 + 10 * Math.sin(i / 3.4)).toFixed(1)}`).join('')} />
+    <path class="fig-hot" d="M176 29C206 29 196 84 222 84M176 84H222M176 139C206 139 196 84 222 84" />
+    <rect class="fig-node" x="222" y="60" width="96" height="48" rx="14" />
+    <text class="fig-text is-strong" x="270" y="88" text-anchor="middle">一次录制</text>
+  </svg>
+)}
+
+{id === 'linux-platform' && (
+  <svg class="figure" viewBox="0 0 320 170" role="img" aria-label="示意图：从板级支持、内核与驱动、运行环境到系统镜像逐层叠起">
+    {[...plates].reverse().map((plate) => (
+      <>
+        <path class:list={['fig-plate', { 'is-hot': plate.y === 40 }]} d={`M88 ${plate.y - 26}L166 ${plate.y}L88 ${plate.y + 26}L10 ${plate.y}Z`} />
+        <path class="fig-line" d={`M170 ${plate.y}H196`} />
+        <text class:list={['fig-text', { 'is-hot': plate.y === 40 }]} x="204" y={plate.y + 4}>{plate.name}</text>
+      </>
+    ))}
+  </svg>
+)}
+
+{id === 'device-core' && !lead && (
+  <svg class="figure" viewBox="0 0 320 170" role="img" aria-label="示意图：BLE、HTTP、MQTT 和按键汇入 Device Core，再分别驱动录制与预览">
+    {['BLE', 'HTTP', 'MQTT', '按键'].map((name, index) => {
+      const y = 30 + index * 37;
+      return (
+        <>
+          <text class="fig-text" x="0" y={y + 4}>{name}</text>
+          <path class="fig-soft" d={`M42 ${y}C80 ${y} 78 85 112 85`} />
+        </>
+      );
+    })}
+    <path class="fig-hot" d="M196 85C230 85 226 48 262 48M196 85C230 85 226 122 262 122" />
+    <rect class="fig-node" x="112" y="62" width="84" height="46" rx="14" />
+    <text class="fig-text is-strong" x="154" y="89" text-anchor="middle">Core</text>
+    <text class="fig-text is-hot" x="270" y="52">录制</text>
+    <text class="fig-text is-hot" x="270" y="126">预览</text>
+  </svg>
+)}
+
+{id === 'device-cloud' && (
+  <svg class="figure" viewBox="0 0 320 170" role="img" aria-label="示意图：平台下发指令，设备执行后异步返回回执">
+    <text class="fig-text" x="0" y="42">平台</text>
+    <text class="fig-text" x="0" y="136">设备</text>
+    <path class="fig-line" d="M40 38H316M40 132H316" />
+    <path class="fig-soft" d="M84 38L122 132" />
+    <path class="fig-bar" d="M122 132H212" />
+    <path class="fig-hot" d="M212 132L250 38" />
+    <circle class="fig-dot" cx="84" cy="38" r="4" />
+    <circle class="fig-dot is-hot" cx="250" cy="38" r="4" />
+    <text class="fig-text" x="112" y="82">指令</text>
+    <text class="fig-text" x="167" y="154" text-anchor="middle">设备执行</text>
+    <text class="fig-text is-hot" x="242" y="92">回执</text>
+  </svg>
+)}
+
+{id === 'desktop' && (
+  <svg class="figure" viewBox="0 0 490 180" role="img" aria-label="示意图：桌面窗口左侧四路预览，右侧传感器曲线">
+    <rect class="fig-plate" x="4" y="6" width="482" height="168" rx="14" />
+    {[0, 1, 2, 3].map((index) => {
+      const x = 18 + (index % 2) * 126;
+      const y = 20 + Math.floor(index / 2) * 73;
+      const shift = [-14, 6, -6, 14][index];
+      return (
+        <>
+          <rect class="fig-pane" x={x} y={y} width="118" height="66" rx="8" />
+          <path class="fig-soft" d={`M${x + 8} ${y + 54}L${x + 59 + shift} ${y + 26}L${x + 110} ${y + 54}M${x + 59 + shift} ${y + 26}V${y + 12}`} />
+        </>
+      );
+    })}
+    <path class="fig-line" d="M280 20V159" />
+    <path class="fig-hot" d={wave(48, 15, 3.2, 0.4)} />
+    <path class="fig-soft" d={wave(90, 13, 4.4, 1.7)} />
+    <path class="fig-soft" d={wave(132, 11, 2.6, 3.1)} />
+  </svg>
+)}
+
+{id === 'vera-agent' && (
+  <svg class="figure" viewBox="0 0 490 180" role="img" aria-label="示意图：Lark 请求进入 Agent，编排查询、诊断和执行，再核对结果">
+    <path class="fig-soft" d="M72 90H118" />
+    {['查询', '诊断', '执行'].map((name, index) => {
+      const y = 34 + index * 56;
+      return (
+        <>
+          <path class="fig-soft" d={`M202 90C234 90 226 ${y} 258 ${y}`} />
+          <path class="fig-hot" d={`M326 ${y}C358 ${y} 350 90 384 90`} />
+          <rect class="fig-pane" x="258" y={y - 17} width="68" height="34" rx="17" />
+          <text class="fig-text" x="292" y={y + 4} text-anchor="middle">{name}</text>
+        </>
+      );
+    })}
+    <text class="fig-text" x="34" y="94">Lark</text>
+    <rect class="fig-node" x="118" y="66" width="84" height="48" rx="14" />
+    <text class="fig-text is-strong" x="160" y="94" text-anchor="middle">Vera</text>
+    <text class="fig-text is-hot" x="392" y="94">核对回执</text>
+  </svg>
+)}
